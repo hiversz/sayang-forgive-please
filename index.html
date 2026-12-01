@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minta Maaf ke Kamu 🥺💖</title>
+
+<style>
+  /* ============================================================
+     🎨 WARNA & FONT — ganti di sini
+     ============================================================ */
+  :root {
+    --bg-1: #ffe3ec;        /* warna latar atas */
+    --bg-2: #ffc2d6;        /* warna latar bawah */
+    --kartu: #fffafc;       /* warna kartu */
+    --teks: #5a2a3c;        /* warna teks utama */
+    --aksen: #ff5c8a;       /* warna tombol utama */
+    --aksen-gelap: #e03a6b; /* warna tombol saat disentuh */
+    --tombol-enggak: #8a8a99;
+    --font: "Quicksand", "Nunito", "Segoe UI", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--font);
+    color: var(--teks);
+    background: linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  .kartu {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 420px;
+    background: var(--kartu);
+    border-radius: 28px;
+    padding: 36px 28px 28px;
+    text-align: center;
+    box-shadow: 0 18px 50px rgba(255, 92, 138, .25);
+  }
+
+  h1 { font-size: 1.8rem; margin-bottom: 14px; line-height: 1.25; }
+  p  { font-size: 1.05rem; line-height: 1.6; margin-bottom: 22px; }
+
+  input {
+    width: 100%;
+    padding: 14px 18px;
+    font: inherit;
+    color: var(--teks);
+    text-align: center;
+    border: 2px solid #ffc2d6;
+    border-radius: 999px;
+    outline: none;
+    margin-bottom: 18px;
+    background: #fff;
+  }
+  input:focus { border-color: var(--aksen); }
+
+  button {
+    font: inherit;
+    font-weight: 700;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 28px;
+    cursor: pointer;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .btn-utama { background: var(--aksen); color: #fff; }
+  .btn-utama:hover { background: var(--aksen-gelap); }
+  .btn-utama:active { transform: scale(.95); }
+
+  .btn-enggak { background: var(--tombol-enggak); color: #fff; }
+
+  .baris-tombol {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+    min-height: 70px;
+  }
+
+  .kredit { margin-top: 22px; font-size: .8rem; opacity: .7; }
+  .kredit a { color: inherit; }
+
+  .layar { display: none; }
+  .layar.aktif { display: block; animation: muncul .4s ease; }
+  @keyframes muncul { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* hati yang melayang di latar */
+  .hati {
+    position: fixed;
+    bottom: -40px;
+    z-index: 1;
+    pointer-events: none;
+    animation: naik linear forwards;
+  }
+  @keyframes naik { to { transform: translateY(-115vh) rotate(25deg); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .layar.aktif { animation: none; }
+    .hati { display: none; }
+  }
+</style>
+</head>
+
+<body>
+<main class="kartu">
+
+  <!-- ============ LAYAR 1: tanya nama ============ -->
+  <section class="layar aktif" id="layar-nama">
+    <h1 id="t-judul1"></h1>
+    <p id="t-tanya"></p>
+    <input id="input-nama" type="text" maxlength="30" autocomplete="off">
+    <button class="btn-utama" id="btn-lanjut"></button>
+  </section>
+
+  <!-- ============ LAYAR 2: minta maaf ============ -->
+  <section class="layar" id="layar-maaf">
+    <h1 id="t-judul2"></h1>
+    <p id="t-pesan"></p>
+    <div class="baris-tombol">
+      <button class="btn-utama" id="btn-maafin"></button>
+      <button class="btn-enggak" id="btn-enggak"></button>
+    </div>
+  </section>
+
+  <!-- ============ LAYAR 3: dimaafkan ============ -->
+  <section class="layar" id="layar-sukses">
+    <h1 id="t-judul3"></h1>
+    <p id="t-sukses"></p>
+  </section>
+
+  <div class="kredit" id="kredit"></div>
+</main>
+
+<script>
+/* ============================================================
+   ✏️ ISI TEKS — ganti semua tulisan di sini
+   Pakai {nama} untuk memunculkan nama panggilan yang diketik.
+   ============================================================ */
+const TEKS = {
+  // Layar 1
+  judul1: "Hai kamu 💕",
+  tanyaNama: "Boleh aku tau nama panggilan manis kamu? 🥰",
+  placeholderNama: "Ketik nama panggilan...",
+  tombolLanjut: "Lanjut 💌",
+  namaKosong: "kamu",            // dipakai kalau nama tidak diisi
+
+  // Layar 2
+  judul2: "{nama}, aku minta maaf 🥺💖",
+  pesan: "Aku beneran gak bermaksud bikin kamu kesel.",
+  tombolMaafin: "Maafin 💖",
+  tombolEnggak: "Enggak 😠",
+
+  // Layar 3
+  judul3: "Makasih ya, {nama}! 🥰",
+  sukses: "Aku janji bakal lebih hati-hati. Sayang kamu 💖",
+
+  // Kredit di bawah kartu (kosongkan "" kalau tidak mau)
+  kredit: ""
+};
+
+/* ============================================================
+   ⚙️ PENGATURAN PERILAKU
+   ============================================================ */
+const SETTING = {
+  tombolEnggakKabur: true,   // true = tombol "Enggak" menghindar saat didekati
+  tombolMaafinMembesar: true,// true = tombol "Maafin" makin besar tiap "Enggak" disentuh
+  tambahanUkuran: 0.15,      // seberapa besar tambahnya (0.15 = +15%)
+  ukuranMaks: 2.2,           // batas ukuran maksimal
+  emojiHati: ["💖", "💕", "💗", "💘", "💝"], // emoji yang melayang
+  jumlahHatiLatar: 10        // hati melayang saat pertama dibuka
+};
+
+/* ============================================================
+   🔧 KODE — biasanya tidak perlu diubah
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+let nama = TEKS.namaKosong;
+let skala = 1;
+
+const isi = (str) => str.replaceAll("{nama}", nama);
+
+function tampil(idLayar) {
+  document.querySelectorAll(".layar").forEach(l => l.classList.remove("aktif"));
+  $(idLayar).classList.add("aktif");
+}
+
+function hati(jumlah = 1) {
+  for (let i = 0; i < jumlah; i++) {
+    const el = document.createElement("span");
+    el.className = "hati";
+    el.textContent = SETTING.emojiHati[Math.floor(Math.random() * SETTING.emojiHati.length)];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.fontSize = 18 + Math.random() * 28 + "px";
+    el.style.animationDuration = 4 + Math.random() * 4 + "s";
+    el.style.animationDelay = Math.random() * 1.2 + "s";
+    document.body.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  }
+}
+
+// pasang teks awal
+$("t-judul1").textContent = TEKS.judul1;
+$("t-tanya").textContent = TEKS.tanyaNama;
+$("input-nama").placeholder = TEKS.placeholderNama;
+$("btn-lanjut").textContent = TEKS.tombolLanjut;
+$("btn-maafin").textContent = TEKS.tombolMaafin;
+$("btn-enggak").textContent = TEKS.tombolEnggak;
+$("kredit").innerHTML = TEKS.kredit;
+hati(SETTING.jumlahHatiLatar);
+
+// layar 1 -> 2
+function lanjut() {
+  nama = $("input-nama").value.trim() || TEKS.namaKosong;
+  $("t-judul2").textContent = isi(TEKS.judul2);
+  $("t-pesan").textContent = isi(TEKS.pesan);
+  tampil("layar-maaf");
+}
+$("btn-lanjut").addEventListener("click", lanjut);
+$("input-nama").addEventListener("keydown", (e) => { if (e.key === "Enter") lanjut(); });
+
+// tombol "Enggak"
+const btnEnggak = $("btn-enggak");
+const btnMaafin = $("btn-maafin");
+
+function kaburkan() {
+  if (SETTING.tombolMaafinMembesar) {
+    skala = Math.min(SETTING.ukuranMaks, skala + SETTING.tambahanUkuran);
+    btnMaafin.style.transform = `scale(${skala})`;
+  }
+  if (SETTING.tombolEnggakKabur) {
+    const kartu = document.querySelector(".kartu").getBoundingClientRect();
+    const r = btnEnggak.getBoundingClientRect();
+    const maxX = Math.max(0, window.innerWidth - r.width - 10);
+    const maxY = Math.max(0, window.innerHeight - r.height - 10);
+    btnEnggak.style.position = "fixed";
+    btnEnggak.style.left = Math.random() * maxX + "px";
+    btnEnggak.style.top = Math.random() * maxY + "px";
+    btnEnggak.style.zIndex = 5;
+  }
+}
+btnEnggak.addEventListener("mouseenter", kaburkan);
+btnEnggak.addEventListener("touchstart", (e) => { e.preventDefault(); kaburkan(); }, { passive: false });
+btnEnggak.addEventListener("click", kaburkan);
+
+// tombol "Maafin"
+btnMaafin.addEventListener("click", () => {
+  $("t-judul3").textContent = isi(TEKS.judul3);
+  $("t-sukses").textContent = isi(TEKS.sukses);
+  btnEnggak.remove();
+  tampil("layar-sukses");
+  hati(35);
+});
+</script>
+</body>
+</html>
